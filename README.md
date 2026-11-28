@@ -6,7 +6,7 @@ Proyecto extra voluntario · Fundamentos de Informática · Grado en Ingeniería
 
 - **Autor:** Hugo Novo
 - **Repositorio:** <https://github.com/hugo542314/LiftSafe>
-- **Estado:** en desarrollo (fase de diseño). Las secciones marcadas como *pendiente* se completarán a medida que avance el programa.
+- **Versión:** 1.0 (funcional)
 
 ---
 
@@ -25,23 +25,29 @@ LiftSafe permite variar esos datos y ver al instante la tensión de cada eslinga
 1. Calcular reacciones, tensiones y ángulos con fórmulas de estática que se puedan comprobar a mano.
 2. Representar la maniobra en 2D y permitir modificar la masa, la posición del CG, la altura del gancho y la capacidad de las eslingas.
 3. Avisar cuando el izado no es válido o cuando una eslinga supera su capacidad.
-4. Mostrar cómo varía la tensión con el ángulo de las eslingas.
-5. Entregar una versión funcional que pueda ejecutarse desde cero siguiendo estas instrucciones.
+4. Entregar una versión funcional que pueda ejecutarse desde cero siguiendo estas instrucciones.
 
 ## 3. Funcionalidades
 
-*Alcance previsto. Pendiente de implementar: se actualizará con lo que realmente quede terminado.*
-
-**Versión 1.0**
+**Versión 1.0 (implementada)**
 
 - Escena 2D con la carga, el CG, los puntos de izado A y B, el gancho y las dos eslingas.
-- Botones + y − (y teclado) para la masa, la posición del CG, la altura del gancho y la capacidad de las eslingas (la misma para las dos).
-- Resultados en tiempo real: ángulos, tensiones en kN y porcentaje de capacidad.
-- Eslingas coloreadas (verde, ámbar o rojo según su nivel de carga) y avisos: CG fuera de los puntos de izado y eslinga sobrecargada.
+- Cuatro controles: masa, posición del CG, altura del gancho y capacidad de las eslingas (la misma para las dos). Se manejan con los botones − y + (ratón) o con el teclado: las flechas arriba y abajo eligen el control, las flechas izquierda y derecha cambian su valor, y al mantener una tecla pulsada el valor sigue cambiando.
+- Rangos de los controles:
 
-**Versión 1.1**
+  | Control | Mínimo | Máximo | Paso |
+  |---|---|---|---|
+  | Masa | 500 kg | 5000 kg | 250 kg |
+  | Posición del CG | −0,2 m | 2,2 m | 0,1 m |
+  | Altura del gancho | 0,2 m | 1,6 m | 0,1 m |
+  | Capacidad de cada eslinga | 5 kN | 60 kN | 5 kN |
 
-- Curva tensión–ángulo con el punto de trabajo actual marcado.
+- Resultados en tiempo real para cada eslinga: tensión en kN, porcentaje de uso de su capacidad y ángulo con la horizontal.
+- Eslingas coloreadas según el porcentaje de uso: verde hasta el 80 %, ámbar entre el 80 % y el 100 %, y rojo por encima del 100 %.
+- Comprobación de los datos antes de calcular: si el CG queda fuera de los puntos de izado A y B, no se calcula, las eslingas se muestran en gris y se avisa.
+- Avisos por eslinga («sobrecarga» o «poco margen») y una frase explicativa que cambia con los datos.
+
+**Posible ampliación (no incluida en la versión 1.0):** curva tensión–ángulo con el punto de trabajo actual marcado.
 
 ## 4. Diseño
 
@@ -84,17 +90,32 @@ Se eligió la opción A frente a la B por ergonomía visual, aprovechamiento de 
 - **Adecuación a pantallas anchas:** las pantallas de portátil son anchas, así que la escena a la izquierda deja espacio a la derecha para apilar los controles (masa, posición del CG, altura del gancho y capacidad), los resultados (ángulos α y β, tensiones `T_A` y `T_B` en kN y porcentaje de capacidad) y los avisos de sobrecarga.
 - **Claridad frente a saturación:** la opción B reúne tres bloques apretados en una sola fila. La A mantiene los datos y las alertas siempre visibles a la derecha, junto al código de colores de las eslingas (verde, ámbar y rojo según su nivel de carga). El único compromiso asumido es un panel lateral más estrecho, con letra algo más pequeña.
 
-### 4.2 Diagramas UML
+### 4.2 Diagramas UML y estructura
 
-Los diagramas se hicieron antes de programar y se revisarán al terminar para que coincidan con el código. Sus archivos editables, en formato `.drawio`, están en `docs/diagramas/`.
+Los diagramas se hicieron antes de programar y se revisaron al terminar la versión 1.0 para que coincidan con el código. Sus archivos editables, en formato `.drawio`, están en `docs/diagramas/`.
 
-**Diagrama de actividades (funcionamiento).** Describe lo que hace el programa en cada vuelta del bucle principal: leer los eventos, actualizar los parámetros, comprobar que el izado es válido, calcular las tensiones y compararlas con la capacidad, dibujar y refrescar la pantalla. El bucle se repite mientras la variable `ejecutando` sea verdadera.
+**Diagrama de actividades (funcionamiento).** Describe lo que hace el programa en cada vuelta del bucle principal: leer los eventos, actualizar los parámetros, comprobar que los datos son válidos, calcular las tensiones y compararlas con la capacidad (o preparar el aviso si el izado no es válido), dibujar y refrescar la pantalla. El bucle se repite mientras la variable `ejecutando` sea verdadera.
 
 ![Diagrama de actividades](docs/img/uml_actividades.png)
 
-**Diagrama de componentes (estructura).** Muestra cómo se organiza el código. `main.py` (interfaz) usa `calculos.py` (modelo de estática) y la biblioteca `pygame`; `calculos.py` usa `math`; `pruebas.py` comprueba `calculos.py`. Así el cálculo físico queda separado del dibujo.
+**Diagrama de componentes (estructura).** Muestra cómo se organiza el código. `main.py` (interfaz) usa `calculos.py` (modelo de estática) y las bibliotecas `pygame` y `textwrap`; `calculos.py` usa `math`; `pruebas.py` comprueba `calculos.py`. Así el cálculo físico queda separado del dibujo.
 
 ![Diagrama de componentes](docs/img/uml_componentes.png)
+
+**Estructura de archivos.**
+
+```
+LiftSafe/
+├── README.md
+├── requirements.txt
+├── src/
+│   ├── main.py        interfaz y bucle principal
+│   ├── calculos.py    modelo de estática
+│   └── pruebas.py     pruebas automáticas
+└── docs/
+    ├── diagramas/     diagramas UML editables (.drawio)
+    └── img/           bocetos y diagramas (imágenes)
+```
 
 ### 4.3 Modelo de cálculo
 
@@ -109,25 +130,28 @@ Horizontal:        H = W · d_A · d_B / (h · L)
 Tensiones:         T_A = √(H² + V_A²)  T_B = √(H² + V_B²)
 Ángulos:           α = atan(h / d_A)   β = atan(h / d_B)     (con la horizontal)
 Uso de capacidad:  porcentaje = T / capacidad · 100
-Izado válido si:   x_A ≤ x_G ≤ x_B, x_A < x_B y h > 0
+Izado válido si:   x_A ≤ x_G ≤ x_B, x_A < x_B, h > 0 y capacidad > 0
 ```
 
 `V_A` y `V_B` salen del equilibrio de momentos (regla de la palanca) y `H`, del equilibrio horizontal. En el caso simétrico (`d_A = d_B = L/2`) resulta `T = (W/2) / sen α`, que se comprueba a mano.
+
+En la ventana, A está en x = 0 m y B en x = 2 m. La eslinga más cercana al CG es siempre la de mayor tensión, porque tiene mayor componente vertical.
 
 ### 4.4 Decisiones tomadas
 
 - **Lenguaje y gráficos:** Python 3 con Pygame para los gráficos 2D, como permite el pliego.
 - **Diseño por funciones, sin clases:** las clases todavía no se han estudiado en la asignatura.
 - **Cálculo separado del dibujo:** `calculos.py` no usa Pygame; `main.py` se ocupa de la ventana. Así el cálculo se puede probar por separado.
-- **Unidades:** el cálculo trabaja en unidades del SI (kg, m, N); los resultados se muestran en kN y en porcentaje.
+- **Unidades:** el cálculo trabaja en unidades del SI (kg, m, N); los resultados se muestran en kN y en porcentaje. Los metros y los píxeles se mantienen separados: los datos físicos están en metros y solo se convierten a píxeles (200 px por metro) para dibujar.
 - **Interfaz:** botones + y − dibujados con Pygame y atajos de teclado.
+- **Datos siempre acotados:** cada control tiene un rango, de modo que la altura y la capacidad nunca son cero. El CG puede salirse de A y B, pero no de la carga, para poder mostrar el aviso de izado no válido.
+- **Umbrales de aviso:** ámbar por encima del 80 % de la capacidad y rojo por encima del 100 %. El 100 % es la capacidad indicada por el usuario; el 80 % es un criterio de diseño.
+- **Consejos de la explicación:** solo se aconsejan acciones que siempre reducen la tensión (subir el gancho, reducir la masa o usar eslingas más fuertes), porque mover el CG puede subir o bajar la tensión según la altura del gancho.
 - **Elección del proyecto y de la distribución de la ventana:** ver los bocetos 2 y 3.
 
 ## 5. Instrucciones de ejecución
 
-*Pendiente de verificar cuando exista el programa.*
-
-Requisitos: Python 3.12 o 3.13 (64 bits) y Git. La biblioteca Pygame 2.6.1 se instaló e importó correctamente con Python 3.12.10 en Windows.
+Requisitos: Python 3.12 o 3.13 (64 bits) y Git. La biblioteca Pygame 2.6.1 (fijada en `requirements.txt`) tiene versiones precompiladas para esas versiones de Python.
 
 **Windows (PowerShell)**
 
@@ -139,7 +163,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python src\main.py
 ```
 
-**Linux o macOS**
+**Linux o macOS** (no probado por el autor)
 
 ```
 git clone https://github.com/hugo542314/LiftSafe.git
@@ -149,9 +173,31 @@ python3 -m venv .venv
 .venv/bin/python src/main.py
 ```
 
+**Manejo.** Con el ratón, se hace clic en los botones − y + de cada control. Con el teclado, las flechas arriba y abajo eligen el control (fila resaltada) y las flechas izquierda y derecha cambian su valor. Hay que hacer clic antes en la ventana para que reciba las teclas. Se cierra con la X de la ventana.
+
+**Pruebas automáticas** (desde la carpeta del proyecto, en Windows):
+
+```
+.\.venv\Scripts\python src\pruebas.py
+```
+
 ## 6. Pruebas realizadas
 
-*Pendiente. La tabla recoge valores de referencia calculados con un script independiente del programa; se compararán con los resultados de LiftSafe cuando exista.*
+Las pruebas se ejecutaron en Windows con Python 3.12.10 y Pygame 2.6.1.
+
+### 6.1 Pruebas automáticas (`src/pruebas.py`)
+
+El programa de pruebas compara los resultados de `calculos.py` con valores de referencia calculados con un script independiente. Las tensiones se comparan con una tolerancia de 0,001 kN y los ángulos con una de 0,01°. Hay 37 comprobaciones y todas son correctas.
+
+| Grupo | Qué comprueba | Comprobaciones | Resultado |
+|---|---|---|---|
+| Casos de referencia | Tensiones y ángulos de los cuatro casos de la tabla siguiente | 16 | Correcto |
+| Colores | Límites del 50 %, 80 %, 80,1 %, 100 % y 100,1 % | 5 | Correcto |
+| Validez de los datos | CG justo en A y en B, justo fuera de ellos, A y B en el mismo punto, altura 0 y capacidad 0 | 8 | Correcto |
+| Reparto | Qué eslinga carga más según la posición del CG | 4 | Correcto |
+| Avisos | Textos de aviso de cada eslinga | 4 | Correcto |
+
+Casos de referencia:
 
 | Caso | Datos | `T_A` (kN) | `T_B` (kN) | α / β |
 |---|---|---|---|---|
@@ -160,26 +206,42 @@ python3 -m venv .venv
 | 3. Simétrico a 30° | m = 1000 kg; x_A = 0; x_B = 2 m; x_G = 1 m; h = 0,577 m | 9,810 | 9,810 | 30° / 30° |
 | 4. Simétrico a 60° | m = 1000 kg; x_A = 0; x_B = 2 m; x_G = 1 m; h = 1,732 m | 5,664 | 5,664 | 60° / 60° |
 
-En el caso 3 cada eslinga soporta el peso entero (W = 9,810 kN).
+En el caso 3 cada eslinga soporta el peso entero (W = 9,810 kN). El caso 4 se comprueba además a mano: `T = (W/2) / sen 60°` = 4,905 kN / 0,866 = 5,664 kN.
+
+### 6.2 Pruebas manuales de la ventana
+
+Cada caso parte de los valores iniciales (2000 kg, CG en 1,0 m, altura 1,0 m y capacidad 20 kN) y cambia solo lo indicado. Los resultados esperados se calcularon con las funciones de `calculos.py`.
+
+| Caso | Se prepara así | Resultado esperado | Observado |
+|---|---|---|---|
+| 1 | Valores iniciales | A y B: 13,87 kN (69 %), 45,0°, verdes. Aviso: «Sin avisos: hay margen» | Correcto |
+| 2 | Masa 3000 kg | A y B: 20,81 kN (104 %), rojas. Avisos de sobrecarga en las dos | Correcto |
+| 3 | CG 0,5 m, altura 0,6 m y capacidad 15 kN | A: 19,15 kN (128 %), 50,2°, roja. B: 13,21 kN (88 %), 21,8°, ámbar | Correcto |
+| 4 | CG 0,0 m | A: 19,62 kN (98 %), 90,0°, ámbar. B: 0,00 kN (0 %), 26,6°, verde | Correcto |
+| 5 | Altura 0,2 m | A y B: 50,02 kN (250 %), 11,3°, rojas | Correcto |
+| 6 | CG −0,1 m | Izado no válido: eslingas grises, «Sin calcular» y aviso «CG fuera de A y B» | Correcto |
+| 7 | Mantener una flecha pulsada en el límite de un control (por ejemplo, masa 5000 kg) | El valor no se sale de su rango | Correcto |
 
 ## 7. Limitaciones conocidas
 
 - Es una herramienta didáctica: no sustituye el plan de izado de una persona competente.
-- El modelo es 2D y estático, con solo dos eslingas.
-- La carga se mantiene horizontal y las eslingas se consideran ajustables: la longitud de la eslinga no es un dato del problema.
-- El gancho se coloca siempre en la vertical del CG.
-- No incluye factores de modo de uso ni coeficientes de seguridad normativos. La capacidad de las eslingas la introduce el usuario.
-- Los umbrales de aviso son criterios de diseño del programa, no valores normativos (pendiente de concretar y, si procede, citar una fuente).
-- *Pendiente: añadir las limitaciones que aparezcan al programar y probar.*
+- El modelo es 2D y estático, con solo dos eslingas. La carga se mantiene horizontal, las eslingas se consideran ajustables (su longitud no es un dato) y el gancho se coloca siempre en la vertical del CG.
+- No incluye factores de modo de uso ni coeficientes de seguridad normativos. La capacidad la introduce el usuario y es la misma para las dos eslingas.
+- Los umbrales de aviso (80 % y 100 %) son criterios de diseño, no valores normativos. El programa no avisa por ángulo pequeño: muestra el ángulo y la tensión, pero no fija un ángulo mínimo.
+- Los puntos de izado (A en 0 m y B en 2 m) y las dimensiones de la carga son fijos. El CG solo puede moverse dentro de la carga (de −0,2 m a 2,2 m).
+- Los controles tienen rangos limitados (ver el apartado 3). La escala del dibujo es fija (200 px por metro), por lo que la altura máxima del gancho es 1,6 m.
+- Los números se muestran con punto decimal, no con coma.
+- La ventana tiene un tamaño fijo de 1000 × 640 píxeles y usa la tipografía Arial si está instalada (si no, Pygame elige otra).
+- Se ha probado únicamente en Windows con Python 3.12.10 y Pygame 2.6.1. Las instrucciones para Linux y macOS no se han probado.
 
 ## 8. Fuentes y materiales externos
 
-- Python 3 y su biblioteca estándar (`math`): <https://www.python.org>
+- Python 3 y su biblioteca estándar (`math`, `textwrap`): <https://www.python.org>
 - Pygame 2.6.1, instalada con `pip`: <https://www.pygame.org>
 - Material de la asignatura Fundamentos de Informática (Universidad de Oviedo): guía «Sacaveras en Travesera», cuadernos de Python 01–05 y apuntes de 2019-20.
 - Fórmulas de estática: *pendiente de indicar el libro o los apuntes de Física o Mecánica con los que se contrastan.*
 - Herramientas de diagramación: diagrams.net (formato `.drawio`).
-- Asistente de IA Claude (Anthropic), con autorización del profesor: apoyo en el diseño, el código y la redacción de la documentación. Los bocetos digitales se generaron con un script de Python (matplotlib) con su ayuda.
+- Asistente de IA Claude (Anthropic), con autorización del profesor: apoyo en el diseño, el código y la redacción de la documentación. Los bocetos digitales y las imágenes de los diagramas se generaron con scripts de Python (matplotlib) con su ayuda.
 
 ## 9. Autoría
 
