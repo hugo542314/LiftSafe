@@ -1,9 +1,9 @@
-# LiftSafe - Paso 6: pruebas de calculos.py con los valores de referencia del README.
+# LiftSafe - Pruebas de calculos.py con los valores de referencia del README.
 # Se ejecuta con:  .\.venv\Scripts\python src\pruebas.py
 import calculos
 
 
-def comparar(nombre, calculado, esperado, tolerancia):
+def comparar(nombre: str, calculado: float, esperado: float, tolerancia: float) -> int:
     """Compara un valor calculado con el esperado. Devuelve 0 si está bien y 1 si no."""
     if abs(calculado - esperado) <= tolerancia:
         print("  OK    ", nombre, "=", round(calculado, 3))
@@ -12,7 +12,7 @@ def comparar(nombre, calculado, esperado, tolerancia):
     return 1
 
 
-def comparar_igual(nombre, calculado, esperado):
+def comparar_igual(nombre: str, calculado: str | bool, esperado: str | bool) -> int:
     """Compara dos valores que deben ser idénticos (textos, True/False). Devuelve 0 o 1."""
     if calculado == esperado:
         print("  OK    ", nombre, "=", repr(calculado))
@@ -21,16 +21,17 @@ def comparar_igual(nombre, calculado, esperado):
     return 1
 
 
-def probar_caso(nombre, masa_kg, x_a_m, x_g_m, x_b_m, altura_m,
-                esperado_ta_kn, esperado_tb_kn, esperado_alfa, esperado_beta):
+def probar_caso(nombre: str, masa_kg: float, x_a_m: float, x_g_m: float, x_b_m: float,
+                altura_m: float, esperado_ta_kn: float, esperado_tb_kn: float,
+                esperado_alfa: float, esperado_beta: float) -> int:
     """Calcula un caso completo y devuelve cuántas comparaciones han fallado."""
     print("Caso", nombre)
-    peso_n = calculos.calcular_peso_n(masa_kg)
-    ta_kn = calculos.calcular_tension_a_n(peso_n, x_a_m, x_g_m, x_b_m, altura_m) / 1000
-    tb_kn = calculos.calcular_tension_b_n(peso_n, x_a_m, x_g_m, x_b_m, altura_m) / 1000
-    alfa = calculos.calcular_angulo_a_grados(x_a_m, x_g_m, altura_m)
-    beta = calculos.calcular_angulo_b_grados(x_g_m, x_b_m, altura_m)
-    errores = 0
+    peso_n: float = calculos.calcular_peso_n(masa_kg)
+    ta_kn: float = calculos.calcular_tension_a_n(peso_n, x_a_m, x_g_m, x_b_m, altura_m) / 1000
+    tb_kn: float = calculos.calcular_tension_b_n(peso_n, x_a_m, x_g_m, x_b_m, altura_m) / 1000
+    alfa: float = calculos.calcular_angulo_a_grados(x_a_m, x_g_m, altura_m)
+    beta: float = calculos.calcular_angulo_b_grados(x_g_m, x_b_m, altura_m)
+    errores: int = 0
     errores = errores + comparar("T_A (kN)", ta_kn, esperado_ta_kn, 0.001)
     errores = errores + comparar("T_B (kN)", tb_kn, esperado_tb_kn, 0.001)
     errores = errores + comparar("alfa (grados)", alfa, esperado_alfa, 0.01)
@@ -38,10 +39,10 @@ def probar_caso(nombre, masa_kg, x_a_m, x_g_m, x_b_m, altura_m,
     return errores
 
 
-def probar_clasificacion():
+def probar_clasificacion() -> int:
     """Prueba los límites de los colores: lejos, justo en el límite y justo por encima."""
     print("Clasificación por porcentaje de capacidad")
-    errores = 0
+    errores: int = 0
     errores = errores + comparar_igual("50 %", calculos.clasificar_eslinga(50.0), "verde")
     errores = errores + comparar_igual("80 %", calculos.clasificar_eslinga(80.0), "verde")
     errores = errores + comparar_igual("80.1 %", calculos.clasificar_eslinga(80.1), "ambar")
@@ -50,10 +51,10 @@ def probar_clasificacion():
     return errores
 
 
-def probar_validez():
+def probar_validez() -> int:
     """Prueba cuándo un izado es válido: en los límites y justo fuera de ellos."""
     print("Validez de los datos")
-    errores = 0
+    errores: int = 0
     errores = errores + comparar_igual(
         "datos normales", calculos.izado_valido(0.0, 1.0, 2.0, 1.0, 20000), True)
     errores = errores + comparar_igual(
@@ -73,10 +74,10 @@ def probar_validez():
     return errores
 
 
-def probar_reparto():
+def probar_reparto() -> int:
     """Prueba qué eslinga carga más según la posición del CG."""
     print("Eslinga más cargada según el CG")
-    errores = 0
+    errores: int = 0
     errores = errores + comparar_igual("CG en 1.0", calculos.eslinga_mas_cargada(0.0, 1.0, 2.0), "ninguna")
     errores = errores + comparar_igual("CG en 0.99", calculos.eslinga_mas_cargada(0.0, 0.99, 2.0), "ninguna")
     errores = errores + comparar_igual("CG en 0.9", calculos.eslinga_mas_cargada(0.0, 0.9, 2.0), "A")
@@ -84,10 +85,10 @@ def probar_reparto():
     return errores
 
 
-def probar_avisos():
+def probar_avisos() -> int:
     """Prueba los textos de aviso de cada eslinga."""
     print("Textos de aviso")
-    errores = 0
+    errores: int = 0
     errores = errores + comparar_igual("50 %", calculos.redactar_aviso("A", 50.0), "")
     errores = errores + comparar_igual("80 %", calculos.redactar_aviso("A", 80.0), "")
     errores = errores + comparar_igual(
@@ -97,7 +98,7 @@ def probar_avisos():
     return errores
 
 
-total_errores = 0
+total_errores: int = 0
 total_errores = total_errores + probar_caso(
     "1. CG centrado", 2000, 0.0, 1.0, 2.0, 1.0, 13.873, 13.873, 45.0, 45.0)
 total_errores = total_errores + probar_caso(

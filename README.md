@@ -150,6 +150,7 @@ En la ventana, A está en x = 0 m y B en x = 2 m. La eslinga más cercana al CG 
 
 - **Lenguaje y gráficos:** Python 3 con Pygame para los gráficos 2D, como permite el pliego.
 - **Diseño por funciones, sin clases:** las clases todavía no se han estudiado en la asignatura.
+- **Tipado explícito:** todas las funciones llevan anotaciones de tipo en sus parámetros y en lo que devuelven (por ejemplo, `def calcular_peso_n(masa_kg: float) -> float`). Las constantes y las variables relevantes siguen el formato `variable: tipo = valor`, como `masa_kg: int = 2000`. Los colores usan el tipo `ColorRGB`, una terna de enteros. No se repite la anotación al reasignar una variable ni se anotan las variables de los bucles (apartado 2.7 del pliego).
 - **Cálculo separado del dibujo:** `calculos.py` no usa Pygame; `main.py` se ocupa de la ventana. Así el cálculo se puede probar por separado.
 - **Unidades:** el cálculo trabaja en unidades del SI (kg, m, N); los resultados se muestran en kN y en porcentaje. Los metros y los píxeles se mantienen separados: los datos físicos están en metros y solo se convierten a píxeles (200 px por metro) para dibujar.
 - **Interfaz:** botones + y − dibujados con Pygame y atajos de teclado.
@@ -272,7 +273,23 @@ Cada caso parte de los valores iniciales (2000 kg, CG en 1,0 m, altura 1,0 m y c
   - Tema 5, «Introducción a la dinámica de sistemas»: apartado 8, «Condiciones de equilibrio de un sistema», ecuación (20), p. 69.
 - Herramientas de diagramación: diagrams.net (formato `.drawio`).
 - Capturas de pantalla (sección 6.2): hechas por el autor con la aplicación en funcionamiento.
-- Asistente de IA Claude (Anthropic), con autorización del profesor: apoyo en el diseño, el código, la redacción de la documentación y la presentación. Los bocetos digitales y las imágenes de los diagramas se generaron con scripts de Python (matplotlib) con su ayuda.
+
+### 8.1 Herramientas de inteligencia artificial y su aportación
+
+Se ha usado el asistente de IA **Claude** (Anthropic), con autorización del profesor y como permite el apartado 2.8 del pliego. Esta tabla indica qué aportó la herramienta y qué hizo el autor en cada parte:
+
+| Parte | Aportación de Claude | Aportación del autor |
+|---|---|---|
+| Elección del proyecto | Propuso y comparó varias ideas y recomendó LiftSafe | Eligió LiftSafe y fijó los requisitos y el plazo |
+| Bocetos | Generó las imágenes de los tres bocetos con un script de Python (matplotlib) | Aportó los textos de partida que explican cada boceto |
+| Diagramas UML | Generó los diagramas de actividades y de componentes (archivos `.drawio` e imágenes) y los actualizó al terminar la versión 1.0 | Los incorporó al repositorio |
+| Código (`src/`) | Propuso el código de cada paso del historial de Git, con su explicación, y después las anotaciones de tipo | Incorporó el código a su proyecto, lo ejecutó en su equipo, hizo los experimentos propuestos y subió cada paso a GitHub |
+| Física | Planteó el modelo de equilibrio y lo contrastó con los apuntes de Mecánica y Termodinámica | Aportó esos apuntes |
+| Pruebas | Escribió `pruebas.py`, calculó los valores de referencia y comprobó los tipos con mypy en modo estricto (sin errores) | Ejecutó las pruebas y comprobó en la ventana real los casos de la sección 6.2, con sus capturas |
+| Documentación y presentación | Redactó este README, generó su PDF y preparó la presentación PechaKucha y su guion | Aportó los datos del proyecto y expone la presentación y la demostración |
+| Repositorio | Indicó los comandos de Git | Creó el repositorio en su cuenta de GitHub e hizo todos los commits |
+
+El autor ha ejecutado y probado todo el código entregado y es responsable del resultado.
 
 ## 9. Autoría
 
