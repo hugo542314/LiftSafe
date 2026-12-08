@@ -112,9 +112,12 @@ LiftSafe/
 │   ├── main.py        interfaz y bucle principal
 │   ├── calculos.py    modelo de estática
 │   └── pruebas.py     pruebas automáticas
-└── docs/
-    ├── diagramas/     diagramas UML editables (.drawio)
-    └── img/           bocetos y diagramas (imágenes)
+├── docs/
+│   ├── documentacion.pdf  esta documentación en PDF
+│   ├── diagramas/         diagramas UML editables (.drawio)
+│   └── img/               bocetos, diagramas y capturas (imágenes)
+└── presentacion/
+    └── pechakucha.pdf     presentación PechaKucha (20 × 20 s)
 ```
 
 ### 4.3 Modelo de cálculo
@@ -133,7 +136,13 @@ Uso de capacidad:  porcentaje = T / capacidad · 100
 Izado válido si:   x_A ≤ x_G ≤ x_B, x_A < x_B, h > 0 y capacidad > 0
 ```
 
-`V_A` y `V_B` salen del equilibrio de momentos (regla de la palanca) y `H`, del equilibrio horizontal. En el caso simétrico (`d_A = d_B = L/2`) resulta `T = (W/2) / sen α`, que se comprueba a mano.
+Las ecuaciones aplican las condiciones de equilibrio de los apuntes de Mecánica y Termodinámica (ver la sección 8):
+
+- La carga es un sistema indeformable en equilibrio, así que la resultante y el momento de las fuerzas exteriores son nulos (tema 5, ecuación 20). Tomando momentos respecto de B se obtiene `V_A` (regla de la palanca), y respecto de A, `V_B`.
+- Cada eslinga tira en su propia dirección, así que su componente horizontal es `H = V_A · d_A / h`. Por el equilibrio horizontal, `ΣFx = 0` (tema 3, ecuación 7), es la misma en las dos eslingas.
+- Por la condición de momento nulo, el gancho queda en la vertical del CG: sobre el conjunto de carga y eslingas solo actúan el peso y la fuerza del gancho, y dos fuerzas solo se equilibran si están en la misma recta.
+
+En el caso simétrico (`d_A = d_B = L/2`) resulta `T = (W/2) / sen α`, que se comprueba a mano.
 
 En la ventana, A está en x = 0 m y B en x = 2 m. La eslinga más cercana al CG es siempre la de mayor tensión, porque tiene mayor componente vertical.
 
@@ -175,6 +184,13 @@ python3 -m venv .venv
 
 **Manejo.** Con el ratón, se hace clic en los botones − y + de cada control. Con el teclado, las flechas arriba y abajo eligen el control (fila resaltada) y las flechas izquierda y derecha cambian su valor. Hay que hacer clic antes en la ventana para que reciba las teclas. Se cierra con la X de la ventana.
 
+**Prueba rápida (1 minuto).**
+
+1. Al abrir el programa, las dos eslingas están en verde con 13.87 kN y el 69 % de uso.
+2. Al pulsar + en «Masa» hasta 3000 kg, las dos pasan a rojo (104 %) y aparecen los avisos de sobrecarga.
+3. Al bajar «Altura gancho», la tensión sube aunque la masa no cambie.
+4. Al bajar «Posición CG» por debajo de 0.0 m, el programa deja de calcular y avisa de que el izado no es válido.
+
 **Pruebas automáticas** (desde la carpeta del proyecto, en Windows):
 
 ```
@@ -210,17 +226,29 @@ En el caso 3 cada eslinga soporta el peso entero (W = 9,810 kN). El caso 4 se co
 
 ### 6.2 Pruebas manuales de la ventana
 
-Cada caso parte de los valores iniciales (2000 kg, CG en 1,0 m, altura 1,0 m y capacidad 20 kN) y cambia solo lo indicado. Los resultados esperados se calcularon con las funciones de `calculos.py`.
+Cada caso parte de los valores iniciales (2000 kg, CG en 1,0 m, altura 1,0 m y capacidad 20 kN) y cambia solo lo indicado. Los resultados esperados se calcularon con las funciones de `calculos.py`. Los observados son los que muestra la ventana real en las capturas que siguen a la tabla.
 
 | Caso | Se prepara así | Resultado esperado | Observado |
 |---|---|---|---|
-| 1 | Valores iniciales | A y B: 13,87 kN (69 %), 45,0°, verdes. Aviso: «Sin avisos: hay margen» | Correcto |
-| 2 | Masa 3000 kg | A y B: 20,81 kN (104 %), rojas. Avisos de sobrecarga en las dos | Correcto |
-| 3 | CG 0,5 m, altura 0,6 m y capacidad 15 kN | A: 19,15 kN (128 %), 50,2°, roja. B: 13,21 kN (88 %), 21,8°, ámbar | Correcto |
-| 4 | CG 0,0 m | A: 19,62 kN (98 %), 90,0°, ámbar. B: 0,00 kN (0 %), 26,6°, verde | Correcto |
-| 5 | Altura 0,2 m | A y B: 50,02 kN (250 %), 11,3°, rojas | Correcto |
-| 6 | CG −0,1 m | Izado no válido: eslingas grises, «Sin calcular» y aviso «CG fuera de A y B» | Correcto |
-| 7 | Mantener una flecha pulsada en el límite de un control (por ejemplo, masa 5000 kg) | El valor no se sale de su rango | Correcto |
+| 1 | Valores iniciales | A y B: 13,87 kN (69 %), 45,0°, verdes. Aviso: «Sin avisos: hay margen» | Correcto (captura 1) |
+| 2 | Masa 3000 kg | A y B: 20,81 kN (104 %), rojas. Avisos de sobrecarga en las dos | Correcto (captura 2) |
+| 3 | CG 0,5 m, altura 0,6 m y capacidad 15 kN | A: 19,15 kN (128 %), 50,2°, roja. B: 13,21 kN (88 %), 21,8°, ámbar | Correcto (captura 3) |
+| 4 | CG 0,0 m | A: 19,62 kN (98 %), 90,0°, ámbar. B: 0,00 kN (0 %), 26,6°, verde | Correcto (captura 4) |
+| 5 | Altura 0,2 m | A y B: 50,02 kN (250 %), 11,3°, rojas | Correcto (captura 5) |
+| 6 | CG −0,1 m | Izado no válido: eslingas grises, «Sin calcular» y aviso «CG fuera de A y B» | Correcto (captura 6) |
+| 7 | Mantener una flecha pulsada en el límite de un control (por ejemplo, masa 5000 kg) | El valor no se sale de su rango | Correcto (sin captura) |
+
+| Captura 1: valores iniciales | Captura 2: masa 3000 kg |
+|---|---|
+| ![Captura 1: valores iniciales](docs/img/captura_1_inicial.png) | ![Captura 2: masa 3000 kg](docs/img/captura_2_sobrecarga.png) |
+
+| Captura 3: CG 0,5 m, altura 0,6 m y capacidad 15 kN | Captura 4: CG 0,0 m |
+|---|---|
+| ![Captura 3: avisos de sobrecarga y poco margen](docs/img/captura_3_avisos.png) | ![Captura 4: CG justo sobre A](docs/img/captura_4_cg_en_a.png) |
+
+| Captura 5: altura 0,2 m | Captura 6: CG −0,1 m |
+|---|---|
+| ![Captura 5: gancho bajo](docs/img/captura_5_gancho_bajo.png) | ![Captura 6: CG fuera de A y B](docs/img/captura_6_cg_fuera.png) |
 
 ## 7. Limitaciones conocidas
 
@@ -239,9 +267,12 @@ Cada caso parte de los valores iniciales (2000 kg, CG en 1,0 m, altura 1,0 m y c
 - Python 3 y su biblioteca estándar (`math`, `textwrap`): <https://www.python.org>
 - Pygame 2.6.1, instalada con `pip`: <https://www.pygame.org>
 - Material de la asignatura Fundamentos de Informática (Universidad de Oviedo): guía «Sacaveras en Travesera», cuadernos de Python 01–05 y apuntes de 2019-20.
-- Fórmulas de estática: *pendiente de indicar el libro o los apuntes de Física o Mecánica con los que se contrastan.*
+- Fundamento físico de las fórmulas: J. I. Prieto, *Mecánica y Termodinámica*, apuntes de la asignatura del mismo nombre (© J. I. Prieto, 2010):
+  - Tema 3, «Dinámica de la partícula: fuerzas»: apartado 2, «Fuerzas y equilibrio», ecuaciones (6) y (7), p. 38; momento de una fuerza respecto de un punto (`M_O = r ∧ F`), apartado 6, p. 46.
+  - Tema 5, «Introducción a la dinámica de sistemas»: apartado 8, «Condiciones de equilibrio de un sistema», ecuación (20), p. 69.
 - Herramientas de diagramación: diagrams.net (formato `.drawio`).
-- Asistente de IA Claude (Anthropic), con autorización del profesor: apoyo en el diseño, el código y la redacción de la documentación. Los bocetos digitales y las imágenes de los diagramas se generaron con scripts de Python (matplotlib) con su ayuda.
+- Capturas de pantalla (sección 6.2): hechas por el autor con la aplicación en funcionamiento.
+- Asistente de IA Claude (Anthropic), con autorización del profesor: apoyo en el diseño, el código, la redacción de la documentación y la presentación. Los bocetos digitales y las imágenes de los diagramas se generaron con scripts de Python (matplotlib) con su ayuda.
 
 ## 9. Autoría
 
